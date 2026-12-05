@@ -1,0 +1,120 @@
+from pathlib import Path
+from PIL import Image
+import base64, io
+
+paths = [
+    "/mnt/data/1000170215.jpg",
+    "/mnt/data/1000169803.jpg",
+    "/mnt/data/1000167110.jpg",
+    "/mnt/data/1000167096.jpg",
+]
+
+photos = []
+for p in paths:
+    img = Image.open(p).convert("RGB")
+    img.thumbnail((1100, 1400))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=82, optimize=True)
+    photos.append("data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode())
+
+captions = [
+    ("do jeitinho mais simples", "Eu amo esses momentos em que não precisa de pose, cenário ou produção. Só você, sendo você."),
+    ("um sorriso que eu guardaria", "Tem tanta beleza nas pequenas coisas… e eu gosto de reparar em cada uma delas."),
+    ("até nos detalhes", "Seu olhar, seu cabelo, seu jeito. Às vezes uma foto já diz muito sobre o quanto alguém é especial."),
+    ("toda produzida", "E quando você se arruma e faz essas fotos lindas, eu fico ainda mais bobo. Mas a verdade é que você já é linda antes de qualquer produção."),
+]
+
+cards = []
+for i, (photo, (title, desc)) in enumerate(zip(photos, captions)):
+    rotate = ["-2deg", "1.5deg", "-1deg", "2deg"][i]
+    cards.append(f"""
+      <figure class="polaroid" style="--tilt:{rotate}">
+        <img src="{photo}" alt="Foto especial" loading="lazy">
+        <figcaption><span>{title}</span><small>{desc}</small></figcaption>
+      </figure>""")
+
+html = """<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9e7d9">
+<title>4 meses de nós dois ♡</title>
+<style>
+:root{--paper:#f7f3e8;--sage:#78866b;--dark:#344235;--ink:#4a5144;--pink:#c58f89;--line:#d9d7c8}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e7d9;color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.24;background-image:radial-gradient(#8d927e .7px,transparent .7px);background-size:13px 13px}
+main{width:min(920px,calc(100% - 28px));margin:28px auto 55px;background:var(--paper);border:1px solid #d9d5c5;box-shadow:0 15px 50px #5552;position:relative;overflow:hidden}
+header{text-align:center;padding:58px 22px 44px;background:linear-gradient(135deg,#e6e8d9,#f5efe2 70%);position:relative}
+.eyebrow{font:11px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#78836d}
+h1{font-size:clamp(38px,8vw,66px);font-weight:normal;line-height:1.02;color:#405343;margin:18px 0 12px}
+.subtitle{font-style:italic;font-size:17px;color:#777b68}
+.stamp{display:inline-block;border:1px solid #a9ad98;border-radius:50%;padding:13px 10px;color:#78866b;font-size:12px;transform:rotate(-10deg);margin-top:25px}
+.sprig{position:absolute;color:#89947c;font-size:28px;opacity:.7}
+.s1{left:8%;top:18%}.s2{right:9%;bottom:17%}
+section{padding:38px clamp(20px,6vw,64px)}
+.intro{text-align:center;max-width:650px;margin:auto}
+h2{font-weight:normal;color:#52634f;font-size:29px;margin:0 0 18px}
+p{font-size:17px;line-height:1.8;margin:0 0 14px}
+.rule{display:flex;align-items:center;gap:14px;color:#a0a48e;justify-content:center;margin:24px 0}
+.rule:before,.rule:after{content:"";height:1px;background:var(--line);width:70px}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 22px;align-items:start;padding-top:12px}
+.polaroid{background:#fffdf7;padding:11px 11px 17px;box-shadow:0 5px 15px #343b2c22;border:1px solid #e7e2d5;transform:rotate(var(--tilt));margin:0}
+.polaroid:nth-child(even){margin-top:38px}
+.polaroid img{width:100%;height:clamp(220px,48vw,390px);object-fit:cover;display:block;background:#e4e1d6}
+figcaption{text-align:center;padding:13px 5px 0}
+figcaption span{display:block;color:#52634f;font-style:italic;font-size:18px;margin-bottom:7px}
+figcaption small{display:block;font-size:13px;line-height:1.55;color:#77796d}
+.note{background:#eeeee3;border-left:3px solid #9aa58a;padding:25px 25px;margin:4px auto;max-width:680px}
+.note p{font-size:16px}
+.closing{text-align:center;padding-top:18px;padding-bottom:55px}
+.closing .big{font-size:34px;color:#65765d;margin:12px 0}
+.signature{font-style:italic;color:#8a8d78;margin-top:20px}
+footer{text-align:center;padding:18px;font:11px Arial,sans-serif;letter-spacing:2px;color:#8c907e;border-top:1px solid var(--line)}
+@media(max-width:560px){main{margin:10px auto 25px;width:calc(100% - 16px)}header{padding:48px 15px 36px}.gallery{gap:18px 12px}.polaroid{padding:7px 7px 13px}.polaroid img{height:245px}figcaption span{font-size:16px}figcaption small{font-size:12px}p{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="sprig s1">✿</span><span class="sprig s2">✧</span>
+  <div class="eyebrow">um pedacinho da nossa história</div>
+  <h1>4 meses<br>de nós dois</h1>
+  <div class="subtitle">e ainda encontro mil motivos pra escolher você ♡</div>
+  <div class="stamp">com amor<br>feito pra você</div>
+</header>
+<section class="intro">
+  <h2>pra minha menina</h2>
+  <p>Quatro meses. Pode parecer pouco quando a gente olha só para o calendário, mas, quando penso em tudo que já vivemos e em tudo que ainda quero viver ao seu lado, esse tempo ganha um significado enorme.</p>
+  <p>Eu queria guardar aqui um pouquinho do que vejo quando olho pra você.</p>
+  <div class="rule">✧ ♡ ✧</div>
+</section>
+<section style="padding-top:8px">
+  <div class="gallery">
+""" + "\n".join(cards) + """
+  </div>
+</section>
+<section>
+  <div class="note">
+    <h2>o que eu quero que você saiba</h2>
+    <p>Eu amo você desde a simplicidade até as fotos mais produzidas. Amo você nos registros espontâneos, sem pose e sem preocupação, e também quando você se arruma, escolhe cada detalhe e aparece ainda mais linda.</p>
+    <p>Mas não é a câmera, a roupa, a maquiagem ou o cenário que fazem uma foto ser especial pra mim. É você. É poder enxergar um pouquinho de quem você é em cada imagem.</p>
+    <p>Eu amo a sua beleza, claro, mas amo também o seu jeito, os seus detalhes e a pessoa que existe por trás de cada fotografia. Não quero gostar só das suas melhores versões ou dos momentos em que tudo está perfeito. Quero continuar admirando você sendo simplesmente você.</p>
+  </div>
+</section>
+<section class="closing">
+  <div class="rule">♡</div>
+  <div class="big">felizes 4 meses, meu amor</div>
+  <p>Obrigado por fazer parte dos meus dias e por construir essa história comigo. Que a gente ainda tenha muitas páginas, fotos bobas, momentos bonitos e lembranças para guardar.</p>
+  <p class="signature">eu amo você. hoje, nesses quatro meses, e em cada capítulo que vier. ♡</p>
+</section>
+<footer>FEITO COM CARINHO · 4 MESES DE NAMORO</footer>
+</main>
+</body>
+</html>
+"""
+
+out = Path("/mnt/data/4_meses_de_nos_dois.html")
+out.write_text(html, encoding="utf-8")
+print(f"Site criado: {out} ({out.stat().st_size/1024:.0f} KB)")
